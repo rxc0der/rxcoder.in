@@ -1740,7 +1740,7 @@
       document.querySelectorAll('main > section[id]').forEach(section => observer.observe(section));
     })();
   </script>
-<script>/* Live AI uses the same-origin app endpoint. No credentials or history are stored in this HTML. */
+<script>/* Live AI replies come from the published Lovable app (CHAT_API). No credentials or history are stored in this HTML. */
 (()=>{
  const root=document.querySelector('.portfolio-assistant');
  const panel=root.querySelector('.assistant-panel');
@@ -1754,6 +1754,7 @@
  const transcript=root.querySelector('.assistant-transcript');
  const scroll=root.querySelector('.assistant-conversation');
  const welcome=root.querySelector('.assistant-welcome');
+ const CHAT_API='https://project--947b99ee-11f2-4c59-a1e4-1da80b794cb4.lovable.app/api/public/portfolio-chat';
  let messages=[],busy=false,controller=null;
  function setOpen(open){panel.hidden=!open;launcher.setAttribute('aria-expanded',String(open));launcher.setAttribute('aria-label',open?'Close Rahul’s assistant':'Ask Rahul’s assistant');launcher.querySelector('span').textContent=open?'Close chat':'Ask Rahul’s assistant';if(open)input.focus();else launcher.focus();}
  launcher.addEventListener('click',()=>setOpen(panel.hidden));closeButton.addEventListener('click',()=>setOpen(false));
@@ -1774,8 +1775,8 @@
   const thinking=document.createElement('div');thinking.className='assistant-thinking';thinking.setAttribute('role','status');thinking.textContent='Thinking…';transcript.append(thinking);scroll.scrollTop=scroll.scrollHeight;
   const assistant={id:crypto.randomUUID(),role:'assistant',parts:[{type:'text',text:''}]};let content=null,finished=false;controller=new AbortController();
   try{
-   const response=await fetch('/api/public/portfolio-chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:controller.signal});
-   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))throw new Error('Live AI replies are only available when this HTML is served alongside the hosted portfolio.');
+   const response=await fetch(CHAT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages}),signal:controller.signal});
+   if(!response.ok||!response.headers.get('content-type')?.includes('text/event-stream'))throw new Error('The assistant is not reachable right now.');
    if(!response.body)throw new Error('The reply could not be opened.');
    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';
    function process(frame){for(const line of frame.split('\n')){if(!line.startsWith('data:'))continue;const payload=line.slice(5).trim();if(!payload||payload==='[DONE]')continue;const event=JSON.parse(payload);if(event.type==='error')throw new Error(event.errorText||'The reply could not be completed.');if(event.type==='text-delta'){thinking.remove();if(!content)content=messageNode(assistant);assistant.parts[0].text+=event.delta;renderText(content,assistant.parts[0].text);scroll.scrollTop=scroll.scrollHeight;}if(event.type==='finish')finished=true;}}
