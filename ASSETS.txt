@@ -1,0 +1,8 @@
+Rahul K P portfolio
+
+Open home.html with astronaut.webp, covers.webp and ambient.mp3 in the same folder.
+The generated images illustrate areas of work. They do not document client projects or actual client data.
+
+The local preview uses https://www.6g-studio.com/audio/ambient.mp3 from 6G Studio.
+Permission to redistribute or publish this music has not been verified. Before publishing,
+confirm reuse rights or replace ambient.mp3 with a track you have permission to use.
